@@ -1,7 +1,7 @@
 backend:
   name: github
   repo: pkvarg/d7quattro2
-  branch: main
+  branch: purple
   base_url: https://sveltia-cms-auth.pictusr2usage.workers.dev
 
 media_folder: public/uploads
