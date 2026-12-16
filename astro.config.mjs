@@ -14,6 +14,7 @@ export default defineConfig({
     allowedDomains: [
       { hostname: "d7quattro.at", protocol: "https" },
       { hostname: "*.d7quattro.at", protocol: "https" },
+      { hostname: "*.pictusweb.com", protocol: "https" },
     ],
   },
   i18n: {
