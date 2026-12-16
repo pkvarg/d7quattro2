@@ -15,4 +15,7 @@ export const NOINDEX_ROUTES: string[] = [
 /** Umami tracker script. Loaded only after the visitor accepts measurement. */
 export const ANALYTICS_SRC = "https://analytics.pictusweb.com/script.js";
 /** Umami website ID for this site. */
-export const ANALYTICS_WEBSITE_ID = "f7fd685d-176c-4dc2-8ee6-82b68ebd6f1e";
+export const ANALYTICS_WEBSITE_ID = "f84b1222-928b-4d4d-8906-7e2ea97fd365";
+/** Public Umami dashboard for this site, linked from the admin menu. */
+export const ANALYTICS_SHARE_URL =
+  "https://analytics.pictusweb.com/share/PvJLy9zyamat4aJg";

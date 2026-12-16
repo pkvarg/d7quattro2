@@ -1,6 +1,6 @@
 ---
 import { Font } from "astro:assets";
-import { SITE_NAME } from "@/consts.ts";
+import { ANALYTICS_SHARE_URL, SITE_NAME } from "@/consts.ts";
 
 interface Props {
   /** Page title. */
@@ -47,6 +47,14 @@ const links = [
               {link.label}
             </a>
           ))}
+          <a
+            class="admin_nav_link"
+            href={ANALYTICS_SHARE_URL}
+            target="_blank"
+            rel="noopener"
+          >
+            Analytika
+          </a>
         </nav>
         <div class="admin_account">
           <a class="admin_site" href="/" target="_blank" rel="noopener">
@@ -159,6 +167,7 @@ const links = [
 
   .admin_nav {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.25rem;
     margin-right: auto;
   }
