@@ -14,7 +14,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "format": "prettier --write .",
-    "start": "node ./dist/server/entry.mjs",
+    "start": "HOST=${HOST:-0.0.0.0} PORT=${PORT:-5010} node ./dist/server/entry.mjs",
     "seed": "node --env-file=.env scripts/seed.ts",
     "seed:media": "node --env-file=.env scripts/seed-media.ts"
   },
