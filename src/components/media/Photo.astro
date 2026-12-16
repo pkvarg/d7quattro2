@@ -1,0 +1,61 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Img from "@/components/media/Img.astro";
+import type { StoredImage } from "@/lib/image-store.ts";
+
+type Props = Omit<
+  HTMLAttributes<"img">,
+  "src" | "srcset" | "width" | "height" | "loading" | "fetchpriority"
+> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Bundled image, or an image uploaded in the admin. */
+  image: ImageMetadata | StoredImage;
+  /** Alt text. Omit for decorative images. */
+  alt?: string;
+  /** Responsive `sizes` value. */
+  sizes?: string;
+  /** Fit without cropping and remove the skeleton tint. */
+  transparent?: boolean;
+  /** Loading behavior. */
+  loading?: "lazy" | "eager";
+};
+
+const {
+  render = true,
+  image,
+  alt = "",
+  sizes = "100vw",
+  transparent = false,
+  loading = "lazy",
+  class: className,
+  ...attrs
+} = Astro.props;
+---
+
+{render &&
+  ("srcset" in image ? (
+    <img
+      src={image.src}
+      srcset={image.srcset}
+      sizes={sizes}
+      width={image.width}
+      height={image.height}
+      alt={alt}
+      loading={loading}
+      decoding="async"
+      {...attrs}
+      class:list={["image", transparent && "transparent", className]}
+    />
+  ) : (
+    <Img
+      src={image}
+      alt={alt}
+      variant="constrained"
+      sizes={sizes}
+      transparent={transparent}
+      loading={loading}
+      class={className}
+      {...attrs}
+    />
+  ))}

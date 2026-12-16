@@ -3,6 +3,7 @@ import { Image } from "astro:assets";
 import Button from "@/components/Button.astro";
 import ButtonWrapper from "@/components/wrapper/ButtonWrapper.astro";
 import Roofline from "@/components/content/Roofline.astro";
+import type { StoredImage } from "@/lib/image-store.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -18,7 +19,7 @@ interface Props {
   /** Button destination. */
   buttonHref?: string;
   /** Background image. */
-  image: ImageMetadata;
+  image: ImageMetadata | StoredImage;
   /** Image alt text. Omit for decorative images. */
   imageAlt?: string;
 }
@@ -37,15 +38,30 @@ const {
 
 {render && heading && (
   <section class="hero-home_wrap theme-dark">
-    <Image
-      class="hero-home_image"
-      src={image}
-      alt={imageAlt}
-      widths={[768, 1280, 1920, image.width]}
-      sizes="100vw"
-      loading="eager"
-      fetchpriority="high"
-    />
+    {"srcset" in image ? (
+      <img
+        class="hero-home_image"
+        src={image.src}
+        srcset={image.srcset}
+        sizes="100vw"
+        width={image.width}
+        height={image.height}
+        alt={imageAlt}
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
+    ) : (
+      <Image
+        class="hero-home_image"
+        src={image}
+        alt={imageAlt}
+        widths={[768, 1280, 1920, image.width]}
+        sizes="100vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+    )}
     <div class="hero-home_shade" />
     <div class="hero-home_content">
       <Roofline animated />

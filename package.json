@@ -13,12 +13,19 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "start": "node ./dist/server/entry.mjs",
+    "seed": "node --env-file=.env scripts/seed.ts",
+    "seed:media": "node --env-file=.env scripts/seed-media.ts"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
+    "@astrojs/node": "^11.2.1",
     "@astrojs/sitemap": "^3.7.4",
     "astro": "^7.4.7",
+    "aws4fetch": "^1.0.20",
+    "mongodb": "^7.10.1",
+    "sharp": "^0.35.6",
     "typescript": "^6.0.3"
   },
   "devDependencies": {

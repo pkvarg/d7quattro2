@@ -42,6 +42,7 @@ export const privacy: Record<string, LegalText> = {
           ],
           "Besucherstatistik (nur mit Ihrer Einwilligung): Umami, ein datenschutzfreundliches Statistik-Tool auf einem Server in Deutschland (Contabo GmbH), betrieben von Pictusweb s.r.o. Es verwendet keine Cookies, speichert keine IP-Adressen und erstellt keine Nutzerprofile; sichtbar sind nur zusammengefasste Zahlen. Es startet erst nach Klick auf „Zustimmen“. Lehnen Sie ab, merkt sich Ihr Browser dies (umami.disabled). Bei Ihrer ersten Auswahl wird außerdem ein anonymer Besuchszähler erhöht.",
           "Schriften werden von dieser Website geladen, nicht von Google. Die Karte öffnet Google Maps erst, wenn Sie darauf klicken. Wir verwenden keine Werbe- oder Tracking-Cookies.",
+          "Video: Das Video auf der Startseite ist bei YouTube gespeichert, einem Dienst von Google Ireland Limited. Es wird erst geladen, wenn Sie auf die Wiedergabe-Schaltfläche klicken; vorher werden keine Daten an YouTube übermittelt. Mit dem Klick erhält Google Ihre IP-Adresse und technische Angaben zu Ihrem Gerät und kann Cookies setzen oder den Gerätespeicher nutzen. Wir verwenden den erweiterten Datenschutzmodus von YouTube (youtube-nocookie.com). Rechtsgrundlage ist Ihre Einwilligung durch den Klick (Art. 6 Abs. 1 lit. a DSGVO). Näheres: policies.google.com/privacy.",
           "Ihre Einwilligung können Sie jederzeit über „Cookie-Einstellungen“ in der Fußzeile ändern oder widerrufen (§ 165 Abs. 3 TKG 2021).",
         ],
       },
@@ -56,6 +57,7 @@ export const privacy: Record<string, LegalText> = {
             "Cloudflare, Inc. – Auslieferung der Website und Schutz vor Angriffen",
             "Contabo GmbH (Deutschland) – Server für den E-Mail-Versand und die Besucherstatistik",
             "Hostinger / Titan Mail – E-Mail-Postfach info@d7quattro.at",
+            "Google Ireland Limited (YouTube) – Wiedergabe des Videos, nur nachdem Sie es gestartet haben",
           ],
         ],
       },
@@ -63,7 +65,7 @@ export const privacy: Record<string, LegalText> = {
         id: "drittland",
         title: "6. Übermittlung in Drittländer",
         body: [
-          "Cloudflare und Titan Mail haben ihren Sitz oder Muttergesellschaften außerhalb der EU (insbesondere in den USA). Eine Übermittlung erfolgt nur mit geeigneten Garantien nach Kapitel V DSGVO – auf Grundlage des EU-U.S. Data Privacy Framework oder der Standardvertragsklauseln der Europäischen Kommission.",
+          "Cloudflare, Titan Mail und Google (YouTube) haben ihren Sitz oder Muttergesellschaften außerhalb der EU (insbesondere in den USA). Eine Übermittlung erfolgt nur mit geeigneten Garantien nach Kapitel V DSGVO – auf Grundlage des EU-U.S. Data Privacy Framework oder der Standardvertragsklauseln der Europäischen Kommission.",
         ],
       },
       {
@@ -121,6 +123,7 @@ export const privacy: Record<string, LegalText> = {
           ["CookieConsent – zapamätá si vašu voľbu v lište cookies, 365 dní"],
           "Meranie návštevnosti (len s vaším súhlasom): Umami – nástroj na meranie návštevnosti na serveri v Nemecku (Contabo GmbH), ktorý prevádzkuje Pictusweb s.r.o. Nepoužíva cookies, neukladá IP adresu a nevytvára profil návštevníka; vidno len súhrnné štatistiky. Spustí sa až po kliknutí na „Súhlasím“. Ak meranie odmietnete, prehliadač si to zapamätá (umami.disabled). Pri prvej voľbe sa tiež pripočíta návšteva do anonymného počítadla.",
           "Písma sa načítavajú z tohto webu, nie od Google. Mapa otvorí Google Maps až po kliknutí. Nepoužívame reklamné ani sledovacie cookies.",
+          "Video: video na úvodnej stránke je uložené na YouTube, službe spoločnosti Google Ireland Limited. Načíta sa až po kliknutí na tlačidlo prehrávania; dovtedy sa na YouTube neodosielajú žiadne údaje. Po kliknutí získa Google vašu IP adresu a\u00a0technické údaje o\u00a0vašom zariadení a\u00a0môže uložiť cookies alebo použiť úložisko zariadenia. Používame režim rozšírenej ochrany súkromia YouTube (youtube-nocookie.com). Právnym základom je váš súhlas daný kliknutím (čl. 6 ods. 1 písm. a) GDPR). Viac: policies.google.com/privacy.",
           "Súhlas môžete kedykoľvek zmeniť alebo odvolať odkazom „Nastavenia cookies“ v pätičke webu (§ 165 ods. 3 rakúskeho zákona TKG 2021).",
         ],
       },
@@ -135,6 +138,7 @@ export const privacy: Record<string, LegalText> = {
             "Cloudflare, Inc. – doručovanie webu a ochrana pred útokmi",
             "Contabo GmbH (Nemecko) – server na odosielanie e-mailov a meranie návštevnosti",
             "Hostinger / Titan Mail – e-mailová schránka info@d7quattro.at",
+            "Google Ireland Limited (YouTube) – prehrávanie videa, až po tom, ako ho spustíte",
           ],
         ],
       },
@@ -142,7 +146,7 @@ export const privacy: Record<string, LegalText> = {
         id: "drittland",
         title: "6. Prenos údajov mimo EÚ",
         body: [
-          "Cloudflare a Titan Mail majú sídlo alebo materskú spoločnosť mimo EÚ (najmä v USA). Prenos sa uskutočňuje len s primeranými zárukami podľa kapitoly V GDPR – na základe rámca EÚ – USA na ochranu osobných údajov (EU-U.S. Data Privacy Framework) alebo štandardných zmluvných doložiek Európskej komisie.",
+          "Cloudflare, Titan Mail a Google (YouTube) majú sídlo alebo materskú spoločnosť mimo EÚ (najmä v USA). Prenos sa uskutočňuje len s primeranými zárukami podľa kapitoly V GDPR – na základe rámca EÚ – USA na ochranu osobných údajov (EU-U.S. Data Privacy Framework) alebo štandardných zmluvných doložiek Európskej komisie.",
         ],
       },
       {
@@ -200,6 +204,7 @@ export const privacy: Record<string, LegalText> = {
           ["CookieConsent – remembers your choice in the cookie bar, 365 days"],
           "Visitor statistics (only with your consent): Umami, a privacy-friendly analytics tool on a server in Germany (Contabo GmbH) operated by Pictusweb s.r.o. It uses no cookies, stores no IP addresses and builds no visitor profiles; only aggregate figures are visible. It starts only after you click “Accept”. If you decline, your browser remembers it (umami.disabled). Your first choice also adds one to an anonymous visit counter.",
           "Fonts are loaded from this website, not from Google. The map opens Google Maps only when you click it. No advertising or tracking cookies are used.",
+          "Video: the video on the home page is hosted on YouTube, a service of Google Ireland Limited. It loads only after you click the play button; until then no data is sent to YouTube. Once you click, Google receives your IP address and technical details about your device and may set cookies or use device storage. We use YouTube’s privacy-enhanced mode (youtube-nocookie.com). The legal basis is your consent given by clicking (Art. 6(1)(a) GDPR). More: policies.google.com/privacy.",
           "You can change or withdraw your consent at any time via “Cookie settings” in the footer (Section 165(3) of the Austrian TKG 2021).",
         ],
       },
@@ -214,6 +219,7 @@ export const privacy: Record<string, LegalText> = {
             "Cloudflare, Inc. – website delivery and attack protection",
             "Contabo GmbH (Germany) – server for sending e-mails and visitor statistics",
             "Hostinger / Titan Mail – the info@d7quattro.at mailbox",
+            "Google Ireland Limited (YouTube) – playing the video, only after you start it",
           ],
         ],
       },
@@ -221,7 +227,7 @@ export const privacy: Record<string, LegalText> = {
         id: "drittland",
         title: "6. Transfers outside the EU",
         body: [
-          "Cloudflare and Titan Mail are based, or have parent companies, outside the EU (mainly in the USA). Transfers take place only with appropriate safeguards under Chapter V GDPR – the EU-U.S. Data Privacy Framework or the European Commission’s standard contractual clauses.",
+          "Cloudflare, Titan Mail and Google (YouTube) are based, or have parent companies, outside the EU (mainly in the USA). Transfers take place only with appropriate safeguards under Chapter V GDPR – the EU-U.S. Data Privacy Framework or the European Commission’s standard contractual clauses.",
         ],
       },
       {

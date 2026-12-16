@@ -1,0 +1,221 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import {
+  addAdmin,
+  changePassword,
+  listAdmins,
+  removeAdmin,
+} from "@/lib/auth.ts";
+import { MIN_PASSWORD_LENGTH } from "@/lib/password.ts";
+
+const admin = Astro.locals.admin!;
+
+const notes = {
+  added: { tone: "good", text: "Správca je pridaný." },
+  removed: { tone: "good", text: "Správca je odstránený." },
+  changed: { tone: "good", text: "Heslo je zmenené." },
+  email: { tone: "bad", text: "Zadajte platnú e-mailovú adresu." },
+  password: {
+    tone: "bad",
+    text: `Heslo musí mať aspoň ${MIN_PASSWORD_LENGTH} znakov.`,
+  },
+  exists: { tone: "bad", text: "Správca s týmto e-mailom už existuje." },
+  self: { tone: "bad", text: "Vlastný účet nemôžete odstrániť." },
+  missing: { tone: "bad", text: "Tento správca už neexistuje." },
+  wrong: { tone: "bad", text: "Súčasné heslo nie je správne." },
+  mismatch: { tone: "bad", text: "Nové heslá sa nezhodujú." },
+} as const;
+
+type Note = keyof typeof notes;
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const text = (name: string) => String(form.get(name) ?? "");
+  let note: Note;
+
+  switch (text("action")) {
+    case "add": {
+      const result = await addAdmin(text("email"), text("password"));
+      note = result === "ok" ? "added" : result;
+      break;
+    }
+    case "remove": {
+      const result = await removeAdmin(admin, text("id"));
+      note = result === "ok" ? "removed" : result;
+      break;
+    }
+    default: {
+      if (text("new") !== text("repeat")) {
+        note = "mismatch";
+        break;
+      }
+      const result = await changePassword(
+        Astro.cookies,
+        admin,
+        text("old"),
+        text("new"),
+      );
+      note = result === "ok" ? "changed" : result;
+    }
+  }
+
+  return Astro.redirect(`/admin/users/?note=${note}`, 303);
+}
+
+const param = Astro.url.searchParams.get("note");
+const note = param && param in notes ? notes[param as Note] : undefined;
+const admins = await listAdmins();
+---
+
+<AdminLayout title="Správcovia" current="users">
+  <h1 class="admin_title">Správcovia</h1>
+  <p class="admin_lead">
+    Správcovia sa prihlasujú e-mailom a heslom a môžu upravovať celý web.
+  </p>
+
+  {note && (
+    <p
+      class:list={["admin_note", note.tone]}
+      role={note.tone === "bad" ? "alert" : "status"}
+    >
+      {note.text}
+    </p>
+  )}
+
+  <section class="admin_card">
+    <h2 class="admin_card_title">Účty</h2>
+    <ul class="admin-users_list">
+      {admins.map((item) => (
+        <li>
+          <span>
+            {item.email}
+            {item.id === admin.id && <span class="admin_hint"> (vy)</span>}
+          </span>
+          {item.id !== admin.id && (
+            <form method="post">
+              <input type="hidden" name="action" value="remove" />
+              <input type="hidden" name="id" value={item.id} />
+              <button class="admin_button danger" type="submit">
+                Odstrániť
+              </button>
+            </form>
+          )}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="admin_card">
+    <h2 class="admin_card_title">Pridať správcu</h2>
+    <form class="admin_stack" method="post">
+      <input type="hidden" name="action" value="add" />
+      <div>
+        <label class="admin_label" for="add-email">
+          E-mail
+        </label>
+        <input
+          class="admin_input"
+          id="add-email"
+          type="email"
+          name="email"
+          autocomplete="off"
+          required
+        />
+      </div>
+      <div>
+        <label class="admin_label" for="add-password">
+          Heslo
+        </label>
+        <input
+          class="admin_input"
+          id="add-password"
+          type="password"
+          name="password"
+          minlength={MIN_PASSWORD_LENGTH}
+          autocomplete="new-password"
+          required
+        />
+        <p class="admin_hint">
+          Aspoň {MIN_PASSWORD_LENGTH} znakov. Správca si ho po prihlásení môže
+          zmeniť.
+        </p>
+      </div>
+      <button class="admin_button" type="submit">
+        Pridať správcu
+      </button>
+    </form>
+  </section>
+
+  <section class="admin_card">
+    <h2 class="admin_card_title">Zmena môjho hesla</h2>
+    <form class="admin_stack" method="post">
+      <input type="hidden" name="action" value="password" />
+      <div>
+        <label class="admin_label" for="password-old">
+          Súčasné heslo
+        </label>
+        <input
+          class="admin_input"
+          id="password-old"
+          type="password"
+          name="old"
+          autocomplete="current-password"
+          required
+        />
+      </div>
+      <div>
+        <label class="admin_label" for="password-new">
+          Nové heslo
+        </label>
+        <input
+          class="admin_input"
+          id="password-new"
+          type="password"
+          name="new"
+          minlength={MIN_PASSWORD_LENGTH}
+          autocomplete="new-password"
+          required
+        />
+      </div>
+      <div>
+        <label class="admin_label" for="password-repeat">
+          Nové heslo znova
+        </label>
+        <input
+          class="admin_input"
+          id="password-repeat"
+          type="password"
+          name="repeat"
+          minlength={MIN_PASSWORD_LENGTH}
+          autocomplete="new-password"
+          required
+        />
+      </div>
+      <button class="admin_button" type="submit">
+        Zmeniť heslo
+      </button>
+    </form>
+  </section>
+</AdminLayout>
+
+<style is:global>
+  .admin-users_list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      padding-block: 0.625rem;
+      border-top: 0.0625rem solid var(--line);
+    }
+
+    & li:first-child {
+      border-top: 0;
+    }
+  }
+</style>

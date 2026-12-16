@@ -1,0 +1,132 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { getContent, saveHouses, type House } from "@/lib/content.ts";
+
+const MAX = 1_000_000;
+
+let failed = false;
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const amount = (name: string) => {
+    const value = Number(form.get(name));
+    return Number.isInteger(value) && value >= 0 && value <= MAX
+      ? value
+      : undefined;
+  };
+
+  const houses: House[] = [];
+  for (const house of getContent().houses) {
+    const rent = amount(`rent:${house.number}`);
+    const energy = amount(`energy:${house.number}`);
+    if (rent === undefined || energy === undefined) {
+      failed = true;
+      break;
+    }
+    houses.push({ number: house.number, rent, energy });
+  }
+
+  if (!failed) {
+    await saveHouses(houses);
+    return Astro.redirect("/admin/prices/?saved=1", 303);
+  }
+}
+
+const { houses } = getContent();
+const saved = Astro.url.searchParams.has("saved");
+---
+
+<AdminLayout title="Ceny" current="prices">
+  <h1 class="admin_title">Ceny nájmu</h1>
+  <p class="admin_lead">
+    Sumy sú v eurách za mesiac, bez desatinných miest. Na webe sa zobrazia hneď
+    po uložení.
+  </p>
+
+  {saved && (
+    <p class="admin_note good" role="status">
+      Ceny sú uložené a zverejnené.
+    </p>
+  )}
+  {failed && (
+    <p class="admin_note bad" role="alert">
+      Ceny sa neuložili. Zadajte celé čísla od 0 do 1 000 000.
+    </p>
+  )}
+
+  <form class="admin_card" method="post">
+    <table class="admin-prices_table">
+      <thead>
+        <tr>
+          <th scope="col">Dom</th>
+          <th scope="col">Základný nájom (€)</th>
+          <th scope="col">Energie (€)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {houses.map((house) => (
+          <tr>
+            <th scope="row">Dom {house.number}</th>
+            <td>
+              <input
+                class="admin_input"
+                type="number"
+                name={`rent:${house.number}`}
+                value={house.rent}
+                min="0"
+                max={MAX}
+                step="1"
+                inputmode="numeric"
+                aria-label={`Základný nájom, dom ${house.number}`}
+                required
+              />
+            </td>
+            <td>
+              <input
+                class="admin_input"
+                type="number"
+                name={`energy:${house.number}`}
+                value={house.energy}
+                min="0"
+                max={MAX}
+                step="1"
+                inputmode="numeric"
+                aria-label={`Energie, dom ${house.number}`}
+                required
+              />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <button class="admin_button" type="submit">
+      Uložiť a zverejniť
+    </button>
+  </form>
+</AdminLayout>
+
+<style is:global>
+  .admin-prices_table {
+    width: 100%;
+    max-width: 36rem;
+    margin-bottom: 1.25rem;
+    border-collapse: collapse;
+
+    & th,
+    & td {
+      padding: 0.5rem 0.75rem 0.5rem 0;
+      text-align: left;
+    }
+
+    & thead th {
+      color: var(--ink-2);
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    & tbody th {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+  }
+</style>

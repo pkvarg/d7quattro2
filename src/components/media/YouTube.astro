@@ -1,0 +1,102 @@
+---
+import type { StoredImage } from "@/lib/image-store.ts";
+import Photo from "@/components/media/Photo.astro";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** YouTube video ID. Omit to render nothing. */
+  id?: string;
+  /** Label of the play button, also used as the player title. */
+  label: string;
+  /** Picture shown until the visitor starts the video. */
+  poster: ImageMetadata | StoredImage;
+  class?: string;
+}
+
+const { render = true, id, label, poster, class: className } = Astro.props;
+---
+
+{render && id && (
+  <div class:list={["youtube_wrap", className]} data-youtube={id}>
+    <Photo
+      class="youtube_poster"
+      image={poster}
+      sizes="(width >= 80rem) 80rem, 100vw"
+    />
+    <button class="youtube_play" type="button" aria-label={label}>
+      <svg class="youtube_icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+      </svg>
+    </button>
+  </div>
+)}
+
+<script>
+  for (const wrap of document.querySelectorAll<HTMLElement>("[data-youtube]")) {
+    const button = wrap.querySelector("button");
+    button?.addEventListener("click", () => {
+      const frame = document.createElement("iframe");
+      frame.className = "youtube_frame";
+      frame.src = `https://www.youtube-nocookie.com/embed/${wrap.dataset.youtube}?autoplay=1&rel=0`;
+      frame.title = button.getAttribute("aria-label") ?? "";
+      frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      frame.allowFullscreen = true;
+      wrap.replaceChildren(frame);
+      frame.focus();
+    });
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .youtube_wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: clip;
+      background-color: var(--dark-900);
+    }
+
+    .youtube_poster,
+    .youtube_frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      object-fit: cover;
+    }
+
+    .youtube_play {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      background-color: color-mix(in srgb, var(--dark-900) 30%, transparent);
+      color: var(--light-100, #ffffff);
+      cursor: pointer;
+      transition: background-color 200ms;
+
+      @media (hover: hover) {
+        &:hover {
+          background-color: color-mix(
+            in srgb,
+            var(--dark-900) 12%,
+            transparent
+          );
+        }
+      }
+    }
+
+    .youtube_icon {
+      width: clamp(3.5rem, 8vw, 5.5rem);
+      height: auto;
+      padding: 0.75rem;
+      background-color: color-mix(in srgb, var(--dark-900) 70%, transparent);
+      border: 0.0625rem solid currentcolor;
+      border-radius: 50%;
+    }
+  }
+</style>

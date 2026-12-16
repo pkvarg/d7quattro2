@@ -1,5 +1,4 @@
 ---
-import { getCollection } from "astro:content";
 import Layout from "@/layouts/BaseLayout.astro";
 import HeroHome from "@/components/section/HeroHome.astro";
 import Section from "@/components/wrapper/Section.astro";
@@ -11,7 +10,6 @@ import Heading from "@/components/typography/Heading.astro";
 import Paragraph from "@/components/typography/Paragraph.astro";
 import RichText from "@/components/typography/RichText.astro";
 import Card from "@/components/item/Card.astro";
-import Img from "@/components/media/Img.astro";
 import Tabs from "@/components/interactive/Tabs.astro";
 import TabLink from "@/components/interactive/TabLink.astro";
 import Slider from "@/components/interactive/Slider.astro";
@@ -25,22 +23,28 @@ import PriceTable from "@/components/content/PriceTable.astro";
 import Quote from "@/components/content/Quote.astro";
 import GalleryThumb from "@/components/content/GalleryThumb.astro";
 import GalleryViewer from "@/components/content/GalleryViewer.astro";
-import heroImage from "@/assets/images/exterior/exterior-4.webp";
-import aboutImage from "@/assets/images/exterior/exterior-2.webp";
-import locationImage from "@/assets/images/location.jpg";
+import bundledHero from "@/assets/images/exterior/exterior-4.webp";
+import bundledAbout from "@/assets/images/exterior/exterior-2.webp";
+import bundledLocation from "@/assets/images/location.jpg";
 import {
-  LOCALES,
   LOCALE_TAGS,
+  isLocale,
   localizePath,
   toLocale,
 } from "@/i18n/locales.ts";
 import { getMessages } from "@/i18n/messages.ts";
+import { getContent } from "@/lib/content.ts";
 import { useTranslations } from "@/i18n/ui.ts";
-import { exteriorImages, interiorImages } from "@/utils/gallery.ts";
+import {
+  exteriorImages as bundledExterior,
+  interiorImages as bundledInterior,
+} from "@/utils/gallery.ts";
+import Photo from "@/components/media/Photo.astro";
+import YouTube from "@/components/media/YouTube.astro";
+import { youtubeId } from "@/lib/video.ts";
+import { DOCUMENT_GROUPS } from "@/lib/document-store.ts";
 
-export function getStaticPaths() {
-  return LOCALES.map((locale) => ({ params: { locale } }));
-}
+if (!isLocale(Astro.params.locale)) return Astro.rewrite("/404");
 
 const locale = toLocale(Astro.params.locale);
 const m = getMessages(locale);
@@ -56,38 +60,45 @@ const euro = new Intl.NumberFormat(LOCALE_TAGS[locale], {
   maximumFractionDigits: 0,
 });
 
-const houses = (await getCollection("houses")).sort(
-  (a, b) => a.data.number - b.data.number,
-);
+const { houses, images, documents: stored, videoUrl } = getContent();
+
+const heroImage = images.hero[0] ?? bundledHero;
+const aboutImage = images.about[0] ?? bundledAbout;
+const locationImage = images.location[0] ?? bundledLocation;
+const exteriorImages =
+  images.exterior.length > 0 ? images.exterior : bundledExterior;
+const interiorImages =
+  images.interior.length > 0 ? images.interior : bundledInterior;
+const visualImages = images.visuals;
 
 const plan = (name: string, file: string) => ({
   name,
   href: `/plans/${file}.pdf`,
 });
 
-const documents = [
-  {
-    title: m.documentTypes.grundriss,
-    items: [
-      plan("Grundriss EG", "grundriss-eg"),
-      plan("Grundriss OG", "grundriss-og"),
-    ],
-  },
-  {
-    title: m.documentTypes.lageplan,
-    items: [
-      plan("Lageplan A", "lageplan-a"),
-      plan("Lageplan PG", "lageplan-pg"),
-    ],
-  },
-  {
-    title: m.documentTypes.wohnung,
-    items: [1, 2, 3, 4].flatMap((unit) => [
-      plan(`Wohnung 1-${unit} EG`, `wohnung-1-${unit}-eg`),
-      plan(`Wohnung 1-${unit} OG`, `wohnung-1-${unit}-og`),
-    ]),
-  },
-];
+const bundledDocuments = {
+  grundriss: [
+    plan("Grundriss EG", "grundriss-eg"),
+    plan("Grundriss OG", "grundriss-og"),
+  ],
+  lageplan: [
+    plan("Lageplan A", "lageplan-a"),
+    plan("Lageplan PG", "lageplan-pg"),
+  ],
+  wohnung: [1, 2, 3, 4].flatMap((unit) => [
+    plan(`Wohnung 1-${unit} EG`, `wohnung-1-${unit}-eg`),
+    plan(`Wohnung 1-${unit} OG`, `wohnung-1-${unit}-og`),
+  ]),
+};
+
+const hasStoredDocuments = DOCUMENT_GROUPS.some(
+  (group) => stored[group].length > 0,
+);
+
+const documents = DOCUMENT_GROUPS.map((group) => ({
+  title: m.documentTypes[group],
+  items: hasStoredDocuments ? stored[group] : bundledDocuments[group],
+})).filter((group) => group.items.length > 0);
 
 const contactApi =
   import.meta.env.PUBLIC_CONTACT_API ??
@@ -127,6 +138,7 @@ const subjects = {
       <Fragment slot="links">
         <TabLink>{capitalize(m.exterior)}</TabLink>
         <TabLink>{capitalize(m.interior)}</TabLink>
+        {visualImages.length > 0 && <TabLink>{capitalize(m.visuals)}</TabLink>}
       </Fragment>
       <div>
         <Slider
@@ -168,7 +180,30 @@ const subjects = {
           ))}
         </Slider>
       </div>
+      {visualImages.length > 0 && (
+        <div>
+          <Slider
+            label={capitalize(m.visuals)}
+            markerLabel={t("gallery.slide")}
+            previousLabel={t("gallery.previous")}
+            nextLabel={t("gallery.next")}
+            medium={2}
+            large={2.2}
+          >
+            {visualImages.map((image, index) => (
+              <GalleryThumb
+                src={image}
+                alt={`${capitalize(m.visuals)} ${index + 1}`}
+                viewer="gallery-visuals"
+                index={index}
+                label={t("gallery.enlarge")}
+              />
+            ))}
+          </Slider>
+        </div>
+      )}
     </Tabs>
+    <YouTube id={youtubeId(videoUrl)} label={m.videoPlay} poster={heroImage} />
   </Section>
 
   <!-- Location -->
@@ -197,11 +232,10 @@ const subjects = {
           {m.googleMapsLink}
         </Button>
       </ButtonWrapper>
-      <Img
+      <Photo
         slot="column2"
-        src={locationImage}
+        image={locationImage}
         alt={m.locationTitle}
-        variant="constrained"
         sizes="(width >= 48rem) 50vw, 100vw"
       />
     </ContentWrapper>
@@ -270,9 +304,9 @@ const subjects = {
           energy: m.energyCost,
         }}
         rows={houses.map((house) => ({
-          name: `${m.unitName} ${house.data.number}`,
-          rent: euro.format(house.data.rent),
-          energy: euro.format(house.data.energy),
+          name: `${m.unitName} ${house.number}`,
+          rent: euro.format(house.rent),
+          energy: euro.format(house.energy),
         }))}
       />
       <Paragraph slot="column2" variant="small">
@@ -294,11 +328,10 @@ const subjects = {
         <h3 class="text-style-h5">{m.companyPhilosophyTitle}</h3>
         <p>{m.companyPhilosophyText}</p>
       </RichText>
-      <Img
+      <Photo
         slot="column2"
-        src={aboutImage}
+        image={aboutImage}
         alt={m.projectTitle}
-        variant="constrained"
         sizes="(width >= 48rem) 50vw, 100vw"
       />
       <Quote
@@ -415,5 +448,10 @@ const subjects = {
     id="gallery-interior"
     label={capitalize(m.interior)}
     images={interiorImages}
+  />
+  <GalleryViewer
+    id="gallery-visuals"
+    label={capitalize(m.visuals)}
+    images={visualImages}
   />
 </Layout>

@@ -1,0 +1,492 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { getContent, saveVideoUrl } from "@/lib/content.ts";
+import {
+  MAX_GROUP_IMAGES,
+  MAX_IMAGE_BYTES,
+  SINGLE_GROUPS,
+  isImageGroup,
+  type ImageGroup,
+} from "@/lib/image-store.ts";
+import {
+  arrangeImages,
+  deleteImage,
+  reorderImage,
+  uploadImages,
+} from "@/lib/media.ts";
+import { getR2Config } from "@/lib/r2-config.ts";
+
+const MAX_MB = MAX_IMAGE_BYTES / 1024 / 1024;
+
+const groups: { id: ImageGroup; title: string; hint: string }[] = [
+  {
+    id: "hero",
+    title: "Úvodný obrázok",
+    hint: "Veľký obrázok na pozadí úvodu stránky. Nový obrázok nahradí súčasný.",
+  },
+  {
+    id: "exterior",
+    title: "Galéria: exteriér",
+    hint: "Prvá záložka galérie v časti Projekt.",
+  },
+  {
+    id: "interior",
+    title: "Galéria: interiér",
+    hint: "Druhá záložka galérie v časti Projekt.",
+  },
+  {
+    id: "visuals",
+    title: "Galéria: vizualizácie",
+    hint: "Tretia záložka galérie. Na webe sa zobrazí, len keď obsahuje aspoň jeden obrázok.",
+  },
+  {
+    id: "location",
+    title: "Obrázok pri lokalite",
+    hint: "Obrázok vedľa textu o lokalite. Nový obrázok nahradí súčasný.",
+  },
+  {
+    id: "about",
+    title: "Obrázok v časti O nás",
+    hint: "Obrázok vedľa textu o spoločnosti. Nový obrázok nahradí súčasný.",
+  },
+];
+
+const notes = {
+  added: { tone: "good", text: "Obrázky sú nahrané a zverejnené." },
+  removed: { tone: "good", text: "Obrázok je odstránený." },
+  moved: { tone: "good", text: "Poradie je uložené." },
+  none: { tone: "bad", text: "Vyberte aspoň jeden obrázok." },
+  large: {
+    tone: "bad",
+    text: `Niektorý obrázok je väčší ako ${MAX_MB} MB a nenahral sa.`,
+  },
+  format: {
+    tone: "bad",
+    text: "Niektorý súbor nie je obrázok (JPG, PNG, WebP alebo AVIF) a nenahral sa.",
+  },
+  full: {
+    tone: "bad",
+    text: `Galéria môže mať najviac ${MAX_GROUP_IMAGES} obrázkov.`,
+  },
+  missing: { tone: "bad", text: "Tento obrázok už neexistuje." },
+  video: { tone: "good", text: "Odkaz na video je uložený a zverejnený." },
+  novideo: { tone: "good", text: "Video je z webu odstránené." },
+  link: {
+    tone: "bad",
+    text: "Toto nie je odkaz na video na YouTube. Skopírujte ho z YouTube cez Zdieľať.",
+  },
+  failed: {
+    tone: "bad",
+    text: "Zmena sa nepodarila. Skúste to znova o chvíľu.",
+  },
+} as const;
+
+type Note = keyof typeof notes;
+
+const ready = getR2Config() !== undefined;
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  if (form.get("action") === "video") {
+    const link = String(form.get("link") ?? "");
+    let result: Note = "failed";
+    try {
+      result = (await saveVideoUrl(link))
+        ? link.trim()
+          ? "video"
+          : "novideo"
+        : "link";
+    } catch (error) {
+      console.error("[d7quattro:images] video link failed", error);
+    }
+    return Astro.redirect(`/admin/images/?note=${result}#video`, 303);
+  }
+  if (!ready) return Astro.redirect("/admin/images/?note=failed", 303);
+
+  const text = (name: string) => String(form.get(name) ?? "");
+  const group = text("group");
+  let note: Note = "failed";
+
+  try {
+    switch (text("action")) {
+      case "upload": {
+        if (!isImageGroup(group)) break;
+        const files = form
+          .getAll("files")
+          .filter(
+            (file): file is File => file instanceof File && file.size > 0,
+          );
+        if (files.length === 0) {
+          note = "none";
+          break;
+        }
+        const results = await uploadImages(
+          group,
+          SINGLE_GROUPS.includes(group) ? files.slice(0, 1) : files,
+        );
+        const problem = results.find((result) => result !== "ok");
+        note =
+          problem === undefined
+            ? "added"
+            : problem === "empty"
+              ? "none"
+              : problem;
+        break;
+      }
+      case "remove":
+        note = (await deleteImage(text("id"))) ? "removed" : "missing";
+        break;
+      case "move":
+        note = (await reorderImage(text("id"), text("step") === "-1" ? -1 : 1))
+          ? "moved"
+          : "missing";
+        break;
+      case "order":
+        if (!isImageGroup(group)) break;
+        note = (await arrangeImages(
+          group,
+          text("ids").split(",").filter(Boolean),
+        ))
+          ? "moved"
+          : "missing";
+        break;
+    }
+  } catch (error) {
+    console.error("[d7quattro:images] change failed", error);
+  }
+
+  return Astro.redirect(
+    `/admin/images/?note=${note}${isImageGroup(group) ? `#${group}` : ""}`,
+    303,
+  );
+}
+
+const { images, videoUrl } = getContent();
+const noteId = Astro.url.searchParams.get("note") as Note | null;
+const note = noteId && noteId in notes ? notes[noteId] : undefined;
+---
+
+<AdminLayout title="Obrázky a video" current="images">
+  <h1 class="admin_title">Obrázky a video</h1>
+  <p class="admin_lead">
+    Obrázky nahrajte v čo najlepšej kvalite (JPG, PNG, WebP alebo AVIF, najviac{" "}
+    {MAX_MB} MB). Veľkosti pre telefón aj počítač sa pripravia samy. Poradie v
+    galérii zmeníte potiahnutím obrázka myšou alebo šípkami pod ním. Každá zmena
+    sa na webe zobrazí hneď.
+  </p>
+
+  {!ready && (
+    <p class="admin_note bad" role="alert">
+      Úložisko obrázkov nie je nastavené. Obráťte sa na správcu webu.
+    </p>
+  )}
+  {note && (
+    <p class:list={["admin_note", note.tone]} role="status">
+      {note.text}
+    </p>
+  )}
+  <p
+    class="admin_note good admin-images_live"
+    role="status"
+    data-order-note
+    hidden
+  >
+    Poradie je uložené.
+  </p>
+
+  {groups.map((group) => {
+    const single = SINGLE_GROUPS.includes(group.id);
+    const items = images[group.id];
+    return (
+      <section class="admin_card" id={group.id}>
+        <h2 class="admin_card_title">{group.title}</h2>
+        <p class="admin-images_hint">{group.hint}</p>
+
+        {items.length === 0 ? (
+          <p class="admin-images_empty">
+            {group.id === "visuals"
+              ? "Zatiaľ bez obrázkov."
+              : "Zatiaľ bez vlastného obrázka, web zobrazuje pôvodný."}
+          </p>
+        ) : (
+          <ul
+            class:list={["admin-images_grid", single && "single"]}
+            data-sortable={single ? undefined : group.id}
+          >
+            {items.map((image, index) => (
+              <li
+                class="admin-images_item"
+                data-id={image.id}
+                draggable={single ? undefined : "true"}
+              >
+                <img
+                  class="admin-images_thumb"
+                  src={image.srcset.split(" ")[0]}
+                  alt={`${group.title}, obrázok ${index + 1}`}
+                  width={image.width}
+                  height={image.height}
+                  loading="lazy"
+                  draggable="false"
+                />
+                <div class="admin-images_tools">
+                  {!single && (
+                    <form method="post">
+                      <input type="hidden" name="action" value="move" />
+                      <input type="hidden" name="group" value={group.id} />
+                      <input type="hidden" name="id" value={image.id} />
+                      <button
+                        class="admin_button quiet small"
+                        name="step"
+                        value="-1"
+                        aria-label="Posunúť skôr"
+                        title="Posunúť skôr"
+                      >
+                        ←
+                      </button>
+                      <button
+                        class="admin_button quiet small"
+                        name="step"
+                        value="1"
+                        aria-label="Posunúť neskôr"
+                        title="Posunúť neskôr"
+                      >
+                        →
+                      </button>
+                    </form>
+                  )}
+                  <form
+                    method="post"
+                    data-confirm="Naozaj odstrániť tento obrázok?"
+                  >
+                    <input type="hidden" name="action" value="remove" />
+                    <input type="hidden" name="group" value={group.id} />
+                    <input type="hidden" name="id" value={image.id} />
+                    <button class="admin_button danger small">Odstrániť</button>
+                  </form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <form
+          class="admin-images_upload"
+          method="post"
+          enctype="multipart/form-data"
+          data-busy="Nahrávam…"
+        >
+          <input type="hidden" name="action" value="upload" />
+          <input type="hidden" name="group" value={group.id} />
+          <label class="admin_label" for={`files-${group.id}`}>
+            {single ? "Nahradiť obrázok" : "Pridať obrázky"}
+          </label>
+          <input
+            class="admin_input"
+            id={`files-${group.id}`}
+            type="file"
+            name="files"
+            accept="image/jpeg,image/png,image/webp,image/avif"
+            multiple={!single}
+            required
+            disabled={!ready}
+          />
+          <button class="admin_button" disabled={!ready}>
+            Nahrať a zverejniť
+          </button>
+        </form>
+      </section>
+    );
+  })}
+
+  <section class="admin_card" id="video">
+    <h2 class="admin_card_title">Video</h2>
+    <p class="admin-images_hint">
+      Odkaz na video na YouTube. Zobrazí sa pod galériou v časti Projekt a
+      prehrá sa až po kliknutí. Ak pole necháte prázdne, video sa na webe
+      nezobrazí.
+    </p>
+    <form class="admin-images_upload plain" method="post">
+      <input type="hidden" name="action" value="video" />
+      <label class="admin_label" for="video-link">
+        Odkaz na YouTube
+      </label>
+      <input
+        class="admin_input"
+        id="video-link"
+        type="url"
+        name="link"
+        value={videoUrl}
+        placeholder="https://youtu.be/…"
+        inputmode="url"
+      />
+      <button class="admin_button">Uložiť a zverejniť</button>
+    </form>
+  </section>
+</AdminLayout>
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>(
+    "form[data-confirm]",
+  )) {
+    form.addEventListener("submit", (event) => {
+      if (!confirm(form.dataset.confirm)) event.preventDefault();
+    });
+  }
+
+  for (const form of document.querySelectorAll<HTMLFormElement>(
+    "form[data-busy]",
+  )) {
+    form.addEventListener("submit", () => {
+      const button = form.querySelector("button");
+      if (!button) return;
+      button.textContent = form.dataset.busy ?? "";
+      requestAnimationFrame(() => (button.disabled = true));
+    });
+  }
+
+  const orderNote = document.querySelector<HTMLElement>("[data-order-note]");
+
+  for (const list of document.querySelectorAll<HTMLElement>(
+    "[data-sortable]",
+  )) {
+    let dragged: HTMLElement | undefined;
+    let before = "";
+
+    const ids = () =>
+      [...list.querySelectorAll<HTMLElement>("[data-id]")]
+        .map((item) => item.dataset.id)
+        .join(",");
+
+    list.addEventListener("dragstart", (event) => {
+      const item = (event.target as Element).closest<HTMLElement>("[data-id]");
+      if (!item || !event.dataTransfer) return;
+      dragged = item;
+      before = ids();
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("text/plain", item.dataset.id ?? "");
+      requestAnimationFrame(() => item.classList.add("dragging"));
+    });
+
+    list.addEventListener("dragover", (event) => {
+      if (!dragged) return;
+      event.preventDefault();
+      const over = (event.target as Element).closest<HTMLElement>("[data-id]");
+      if (!over || over === dragged) return;
+      const box = over.getBoundingClientRect();
+      const after = event.clientX > box.left + box.width / 2;
+      over.insertAdjacentElement(after ? "afterend" : "beforebegin", dragged);
+    });
+
+    list.addEventListener("drop", (event) => event.preventDefault());
+
+    list.addEventListener("dragend", async () => {
+      dragged?.classList.remove("dragging");
+      dragged = undefined;
+      const order = ids();
+      if (order === before) return;
+
+      const body = new FormData();
+      body.set("action", "order");
+      body.set("group", list.dataset.sortable ?? "");
+      body.set("ids", order);
+      const response = await fetch(location.pathname, { method: "POST", body });
+      if (!response.ok || !response.url.includes("note=moved")) {
+        location.reload();
+        return;
+      }
+      if (orderNote) {
+        orderNote.hidden = false;
+        setTimeout(() => (orderNote.hidden = true), 2500);
+      }
+    });
+  }
+</script>
+
+<style is:global>
+  .admin-images_hint,
+  .admin-images_empty {
+    margin: -0.5rem 0 1rem;
+    color: var(--ink-2);
+  }
+
+  .admin-images_empty {
+    margin-top: 0;
+    font-style: italic;
+  }
+
+  .admin-images_live {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 30;
+    margin: 0;
+    box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.15);
+  }
+
+  .admin-images_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 0.75rem;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    list-style: none;
+
+    &.single {
+      grid-template-columns: minmax(0, 22rem);
+    }
+  }
+
+  .admin-images_item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    background-color: var(--page);
+    border: 0.0625rem solid var(--line);
+    border-radius: 0.375rem;
+
+    &[draggable="true"] {
+      cursor: grab;
+    }
+
+    &.dragging {
+      opacity: 0.4;
+      outline: 0.125rem dashed var(--accent);
+    }
+  }
+
+  .admin-images_thumb {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: 0.25rem;
+  }
+
+  .admin-images_tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.375rem;
+
+    & form {
+      display: flex;
+      gap: 0.25rem;
+    }
+  }
+
+  .admin-images_upload.plain {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .admin-images_upload {
+    display: grid;
+    gap: 0.5rem;
+    justify-items: start;
+    max-width: 30rem;
+    padding-top: 1rem;
+    border-top: 0.0625rem solid var(--line);
+  }
+</style>
