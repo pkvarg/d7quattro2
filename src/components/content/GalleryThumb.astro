@@ -1,11 +1,12 @@
 ---
-import Img from "@/components/media/Img.astro";
+import Photo from "@/components/media/Photo.astro";
+import type { StoredImage } from "@/lib/image-store.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
   render?: boolean;
   /** Image source. */
-  src: ImageMetadata;
+  src: ImageMetadata | StoredImage;
   /** Image alt text. */
   alt: string;
   /** ID of the `GalleryViewer` this image opens. */
@@ -32,12 +33,7 @@ const { render = true, src, alt, viewer, index, label } = Astro.props;
     data-slide={index}
     aria-label={`${label}: ${alt}`}
   >
-    <Img
-      src={src}
-      alt={alt}
-      variant="constrained"
-      sizes="(width >= 48rem) 50vw, 100vw"
-    />
+    <Photo image={src} alt={alt} sizes="(width >= 48rem) 50vw, 100vw" />
   </button>
 )}
 

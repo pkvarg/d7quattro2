@@ -1,0 +1,355 @@
+---
+import { Font } from "astro:assets";
+import { SITE_NAME } from "@/consts.ts";
+
+interface Props {
+  /** Page title. */
+  title: string;
+  /** Path of the current admin page, to mark it in the menu. */
+  current?: "texts" | "images" | "documents" | "prices" | "users";
+}
+
+const { title, current } = Astro.props;
+const admin = Astro.locals.admin;
+
+const links = [
+  { id: "texts", href: "/admin/", label: "Texty" },
+  { id: "images", href: "/admin/images/", label: "Obrázky a video" },
+  { id: "documents", href: "/admin/documents/", label: "Dokumenty" },
+  { id: "prices", href: "/admin/prices/", label: "Ceny" },
+  { id: "users", href: "/admin/users/", label: "Správcovia" },
+];
+---
+
+<!doctype html>
+<html lang="sk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <Font cssVariable="--font-figtree" preload />
+    <title>{`${title} | ${SITE_NAME} admin`}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="admin">
+    {admin && (
+      <header class="admin_bar">
+        <a class="admin_brand" href="/admin/">
+          {SITE_NAME}
+        </a>
+        <nav class="admin_nav" aria-label="Administrácia">
+          {links.map((link) => (
+            <a
+              class="admin_nav_link"
+              href={link.href}
+              aria-current={link.id === current ? "page" : undefined}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+        <div class="admin_account">
+          <a class="admin_site" href="/" target="_blank" rel="noopener">
+            Zobraziť web
+          </a>
+          <span class="admin_email">{admin.email}</span>
+          <form method="post" action="/admin/logout/">
+            <button class="admin_button quiet" type="submit">
+              Odhlásiť
+            </button>
+          </form>
+        </div>
+      </header>
+    )}
+    <main class="admin_main">
+      <slot />
+    </main>
+  </body>
+</html>
+
+<script>
+  const EYE =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_OFF =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>';
+
+  for (const input of document.querySelectorAll<HTMLInputElement>(
+    'input[type="password"]',
+  )) {
+    const wrap = document.createElement("span");
+    wrap.className = "admin_secret";
+    input.before(wrap);
+    wrap.append(input);
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "admin_secret_toggle";
+    const render = () => {
+      const shown = input.type === "text";
+      button.innerHTML = shown ? EYE_OFF : EYE;
+      button.setAttribute(
+        "aria-label",
+        shown ? "Skryť heslo" : "Zobraziť heslo",
+      );
+      button.title = shown ? "Skryť heslo" : "Zobraziť heslo";
+      button.setAttribute("aria-pressed", String(shown));
+    };
+    button.addEventListener("click", () => {
+      input.type = input.type === "password" ? "text" : "password";
+      render();
+    });
+    input.form?.addEventListener("submit", () => {
+      input.type = "password";
+    });
+    render();
+    wrap.append(button);
+  }
+</script>
+
+<style is:global>
+  .admin {
+    --ink: #1c1033;
+    --ink-2: #5b5470;
+    --line: #dcd7e6;
+    --page: #f6f4fa;
+    --card: #ffffff;
+    --accent: #432c68;
+    --accent-ink: #ffffff;
+    --good: #1f7a4d;
+    --good-bg: #e4f5ec;
+    --bad: #b3362b;
+    --bad-bg: #fbe9e7;
+    margin: 0;
+    background-color: var(--page);
+    color: var(--ink);
+    font-family: var(--font-figtree, system-ui, sans-serif);
+    font-size: 1rem;
+    line-height: 1.5;
+
+    & *,
+    & *::before,
+    & *::after {
+      box-sizing: border-box;
+    }
+
+    & :focus-visible {
+      outline: 0.125rem solid var(--accent);
+      outline-offset: 0.125rem;
+    }
+  }
+
+  .admin_bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    padding: 0.75rem clamp(1rem, 3vw, 2rem);
+    background-color: var(--ink);
+    color: #ffffff;
+  }
+
+  .admin_brand {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .admin_nav {
+    display: flex;
+    gap: 0.25rem;
+    margin-right: auto;
+  }
+
+  .admin_nav_link {
+    padding: 0.375rem 0.75rem;
+    color: rgb(255 255 255 / 0.75);
+    border-radius: 0.375rem;
+    text-decoration: none;
+
+    &[aria-current="page"] {
+      background-color: rgb(255 255 255 / 0.14);
+      color: #ffffff;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        color: #ffffff;
+      }
+    }
+  }
+
+  .admin_account {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .admin_site {
+    color: #f1d7a3;
+  }
+
+  .admin_email {
+    color: rgb(255 255 255 / 0.75);
+  }
+
+  .admin_main {
+    max-width: 78rem;
+    margin-inline: auto;
+    padding: clamp(1rem, 3vw, 2rem);
+  }
+
+  .admin_title {
+    margin: 0 0 0.25rem;
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .admin_lead {
+    max-width: 44rem;
+    margin: 0 0 1.5rem;
+    color: var(--ink-2);
+  }
+
+  .admin_card {
+    margin-bottom: 1.5rem;
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+    background-color: var(--card);
+    border: 0.0625rem solid var(--line);
+    border-radius: 0.5rem;
+  }
+
+  .admin_card_title {
+    margin: 0 0 1rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .admin_note {
+    margin: 0 0 1.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.375rem;
+    font-weight: 500;
+
+    &.good {
+      background-color: var(--good-bg);
+      color: var(--good);
+    }
+
+    &.bad {
+      background-color: var(--bad-bg);
+      color: var(--bad);
+    }
+  }
+
+  .admin_button {
+    padding: 0.5rem 1rem;
+    background-color: var(--accent);
+    color: var(--accent-ink);
+    border: 0.0625rem solid var(--accent);
+    border-radius: 0.375rem;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+
+    &.quiet {
+      background-color: transparent;
+      color: inherit;
+      border-color: currentcolor;
+      font-weight: 500;
+    }
+
+    &.danger {
+      background-color: transparent;
+      color: var(--bad);
+      border-color: var(--bad);
+      font-weight: 500;
+    }
+  }
+
+  .admin_button.small {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .admin_secret {
+    position: relative;
+    display: block;
+
+    & .admin_input {
+      padding-right: 2.75rem;
+    }
+  }
+
+  .admin_secret_toggle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 100%;
+    padding: 0;
+    background: none;
+    color: var(--ink-2);
+    border: 0;
+    border-radius: 0.375rem;
+    cursor: pointer;
+
+    & svg {
+      width: 1.25rem;
+      height: 1.25rem;
+      fill: none;
+      stroke: currentcolor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--ink);
+      }
+    }
+  }
+
+  .admin_label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .admin_input {
+    width: 100%;
+    padding: 0.5rem 0.625rem;
+    background-color: #ffffff;
+    color: var(--ink);
+    border: 0.0625rem solid var(--line);
+    border-radius: 0.375rem;
+    font: inherit;
+  }
+
+  textarea.admin_input {
+    min-height: 2.625rem;
+    resize: vertical;
+    field-sizing: content;
+  }
+
+  .admin_stack {
+    display: grid;
+    gap: 1rem;
+    max-width: 26rem;
+  }
+
+  .admin_hint {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.875rem;
+  }
+</style>

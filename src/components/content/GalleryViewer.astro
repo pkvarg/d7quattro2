@@ -1,7 +1,8 @@
 ---
 import Modal from "@/components/interactive/Modal.astro";
 import Slider from "@/components/interactive/Slider.astro";
-import Img from "@/components/media/Img.astro";
+import Photo from "@/components/media/Photo.astro";
+import type { StoredImage } from "@/lib/image-store.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -11,7 +12,7 @@ interface Props {
   /** Accessible label. */
   label: string;
   /** Images in viewing order. */
-  images: ImageMetadata[];
+  images: (ImageMetadata | StoredImage)[];
 }
 
 const { render = true, id, label, images } = Astro.props;
@@ -27,10 +28,9 @@ const { render = true, id, label, images } = Astro.props;
 >
   <Slider label={label} variant="contained" xsmall={1}>
     {images.map((image, index) => (
-      <Img
-        src={image}
+      <Photo
+        image={image}
         alt={`${label} ${index + 1}`}
-        variant="constrained"
         sizes="100vw"
         transparent={true}
         style="max-height: 70svh;"

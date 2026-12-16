@@ -1,0 +1,6 @@
+[
+  { "number": 1, "rent": 2300, "energy": 300 },
+  { "number": 2, "rent": 2200, "energy": 300 },
+  { "number": 3, "rent": 2200, "energy": 300 },
+  { "number": 4, "rent": 2400, "energy": 300 }
+]

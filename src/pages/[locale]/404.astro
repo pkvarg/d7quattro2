@@ -1,10 +1,10 @@
 ---
 import NotFoundLayout from "@/layouts/NotFoundLayout.astro";
-import { LOCALES } from "@/i18n/locales.ts";
+import { isLocale } from "@/i18n/locales.ts";
 
-export function getStaticPaths() {
-  return LOCALES.map((locale) => ({ params: { locale } }));
-}
+if (!isLocale(Astro.params.locale)) return Astro.rewrite("/404");
+
+Astro.response.status = 404;
 ---
 
 <NotFoundLayout />

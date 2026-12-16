@@ -1,0 +1,78 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { SITE_NAME } from "@/consts.ts";
+import { signIn } from "@/lib/auth.ts";
+
+const messages = {
+  invalid: "Nesprávny e-mail alebo heslo.",
+  locked: "Príliš veľa pokusov. Skúste to znova o 15 minút.",
+};
+
+let error: keyof typeof messages | undefined;
+let email = "";
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  email = String(form.get("email") ?? "");
+  const result = await signIn(
+    Astro.cookies,
+    email,
+    String(form.get("password") ?? ""),
+    Astro.clientAddress,
+    Astro.url.protocol === "https:",
+  );
+  if (result === "ok") return Astro.redirect("/admin/", 303);
+  error = result;
+}
+---
+
+<AdminLayout title="Prihlásenie">
+  <div class="admin-login_wrap">
+    <h1 class="admin_title">{SITE_NAME}</h1>
+    <p class="admin_lead">Prihláste sa do administrácie webu.</p>
+    {error && (
+      <p class="admin_note bad" role="alert">
+        {messages[error]}
+      </p>
+    )}
+    <form class="admin_card admin_stack" method="post">
+      <div>
+        <label class="admin_label" for="login-email">
+          E-mail
+        </label>
+        <input
+          class="admin_input"
+          id="login-email"
+          type="email"
+          name="email"
+          value={email}
+          autocomplete="username"
+          required
+        />
+      </div>
+      <div>
+        <label class="admin_label" for="login-password">
+          Heslo
+        </label>
+        <input
+          class="admin_input"
+          id="login-password"
+          type="password"
+          name="password"
+          autocomplete="current-password"
+          required
+        />
+      </div>
+      <button class="admin_button" type="submit">
+        Prihlásiť sa
+      </button>
+    </form>
+  </div>
+</AdminLayout>
+
+<style is:global>
+  .admin-login_wrap {
+    max-width: 26rem;
+    margin: 12vh auto 0;
+  }
+</style>

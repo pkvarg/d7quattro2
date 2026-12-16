@@ -1,11 +1,9 @@
 ---
 import LegalLayout from "@/layouts/LegalLayout.astro";
-import { LOCALES, toLocale } from "@/i18n/locales.ts";
+import { isLocale, toLocale } from "@/i18n/locales.ts";
 import { privacy } from "@/i18n/privacy.ts";
 
-export function getStaticPaths() {
-  return LOCALES.map((locale) => ({ params: { locale } }));
-}
+if (!isLocale(Astro.params.locale)) return Astro.rewrite("/404");
 
 const locale = toLocale(Astro.params.locale);
 ---
