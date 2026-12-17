@@ -11,6 +11,7 @@ import {
 export interface Admin {
   id: string;
   email: string;
+  lastLoginAt?: Date;
 }
 
 interface AdminDocument {
@@ -18,6 +19,7 @@ interface AdminDocument {
   email: string;
   passwordHash: string;
   createdAt: Date;
+  lastLoginAt?: Date;
 }
 
 interface SessionDocument {
@@ -50,6 +52,7 @@ const digest = (token: string) =>
 const toAdmin = (admin: AdminDocument): Admin => ({
   id: admin._id.toHexString(),
   email: admin.email,
+  lastLoginAt: admin.lastLoginAt,
 });
 
 const normalize = (email: string) => email.trim().toLowerCase();
@@ -109,6 +112,9 @@ export async function signIn(
   }
 
   await log.deleteOne({ _id: key });
+  await (
+    await admins()
+  ).updateOne({ _id: admin._id }, { $set: { lastLoginAt: new Date() } });
 
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 86_400_000);
@@ -136,10 +142,26 @@ export async function signOut(cookies: AstroCookies): Promise<void> {
   cookies.delete(COOKIE, { path: "/" });
 }
 
-/** Lists administrators by email. */
+/** Lists administrators by email, with their last sign-in. */
 export async function listAdmins(): Promise<Admin[]> {
   const all = await (await admins()).find().sort({ email: 1 }).toArray();
-  return all.map(toAdmin);
+  const latest = await (
+    await sessions()
+  )
+    .aggregate<{ _id: ObjectId; expiresAt: Date }>([
+      { $group: { _id: "$adminId", expiresAt: { $max: "$expiresAt" } } },
+    ])
+    .toArray();
+  const fromSessions = new Map(
+    latest.map(({ _id, expiresAt }) => [
+      _id.toHexString(),
+      new Date(expiresAt.getTime() - SESSION_DAYS * 86_400_000),
+    ]),
+  );
+  return all.map((admin) => ({
+    ...toAdmin(admin),
+    lastLoginAt: admin.lastLoginAt ?? fromSessions.get(admin._id.toHexString()),
+  }));
 }
 
 /** Adds an administrator. Returns an error code when it fails. */

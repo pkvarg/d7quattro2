@@ -65,6 +65,11 @@ if (Astro.request.method === "POST") {
 const param = Astro.url.searchParams.get("note");
 const note = param && param in notes ? notes[param as Note] : undefined;
 const admins = await listAdmins();
+const loginTime = new Intl.DateTimeFormat("sk-SK", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Europe/Vienna",
+});
 ---
 
 <AdminLayout title="Správcovia" current="users">
@@ -90,6 +95,11 @@ const admins = await listAdmins();
           <span>
             {item.email}
             {item.id === admin.id && <span class="admin_hint"> (vy)</span>}
+            <span class="admin_hint admin-users_login">
+              {item.lastLoginAt
+                ? `Posledné prihlásenie: ${loginTime.format(item.lastLoginAt)}`
+                : "Zatiaľ bez prihlásenia"}
+            </span>
           </span>
           {item.id !== admin.id && (
             <form method="post">
@@ -199,6 +209,10 @@ const admins = await listAdmins();
 </AdminLayout>
 
 <style is:global>
+  .admin-users_login {
+    display: block;
+  }
+
   .admin-users_list {
     margin: 0;
     padding: 0;
