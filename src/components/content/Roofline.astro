@@ -13,10 +13,10 @@ const { render = true, animated = false, class: className } = Astro.props;
 {render && (
   <svg
     class:list={["roofline_wrap", animated && "animated", className]}
-    viewBox="0 0 420 26"
+    viewBox="0 0 420 30"
     aria-hidden="true"
   >
-    <polyline points="0,24 0,14 120,14 120,8 260,8 260,2 420,2 420,24" />
+    <polyline points="0,28 0,20 80,20 80,14 175,14 175,8 285,8 285,2 420,2 420,28" />
   </svg>
 )}
 
@@ -25,7 +25,7 @@ const { render = true, animated = false, class: className } = Astro.props;
     .roofline_wrap {
       display: block;
       width: min(26rem, 80%);
-      height: 1.625rem;
+      height: 1.875rem;
       overflow: visible;
       color: var(--heading-accent);
 
