@@ -229,6 +229,13 @@ const note = noteId && noteId in notes ? notes[noteId] : undefined;
                   draggable="false"
                 />
                 <div class="admin-images_tools">
+                  <a
+                    class="admin_button quiet small"
+                    href={`/admin/download?kind=image&id=${image.id}`}
+                    download
+                  >
+                    Stiahnuť
+                  </a>
                   {!single && (
                     <form method="post">
                       <input type="hidden" name="action" value="move" />

@@ -226,3 +226,26 @@ export async function orderImages(
   );
   return true;
 }
+
+/** Finds an image's largest stored file and its place in the group. */
+export async function findImageFile(
+  db: Db,
+  config: R2Config,
+  id: string,
+): Promise<{ url: string; group: ImageGroup; number: number } | undefined> {
+  const record = await records(db).findOne({ _id: id });
+  if (!record) return undefined;
+  const siblings = await records(db)
+    .find({ group: record.group })
+    .sort({ position: 1 })
+    .project<{ _id: string }>({ _id: 1 })
+    .toArray();
+  return {
+    url: publicUrl(
+      config,
+      key(record._id, record.widths.at(-1) ?? record.width),
+    ),
+    group: record.group,
+    number: siblings.findIndex((sibling) => sibling._id === id) + 1,
+  };
+}

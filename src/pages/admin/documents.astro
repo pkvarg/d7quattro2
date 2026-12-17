@@ -152,6 +152,13 @@ const note = noteId && noteId in notes ? notes[noteId] : undefined;
                   >
                     Otvoriť PDF
                   </a>
+                  <a
+                    class="admin-docs_open"
+                    href={`/admin/download?kind=document&id=${item.id}`}
+                    download
+                  >
+                    Stiahnuť
+                  </a>
                   <form method="post">
                     <input type="hidden" name="action" value="move" />
                     <input type="hidden" name="group" value={group} />

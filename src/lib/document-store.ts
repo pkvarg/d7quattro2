@@ -156,3 +156,15 @@ export async function moveDocument(
   );
   return true;
 }
+
+/** Finds a document's file and its display name. */
+export async function findDocumentFile(
+  db: Db,
+  config: R2Config,
+  id: string,
+): Promise<{ url: string; name: string } | undefined> {
+  const record = await records(db).findOne({ _id: id });
+  return record
+    ? { url: publicUrl(config, record.key), name: record.name }
+    : undefined;
+}
