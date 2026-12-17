@@ -17,6 +17,13 @@ import {
   type ImageGroup,
   type StoredImage,
 } from "./image-store.ts";
+import {
+  LEGAL_PAGES,
+  defaultLegal,
+  mergeLegal,
+  type LegalPage,
+  type LegalTexts,
+} from "./legal.ts";
 import { getR2Config } from "./r2-config.ts";
 import { youtubeId } from "./video.ts";
 
@@ -34,6 +41,12 @@ interface Content {
   images: Record<ImageGroup, StoredImage[]>;
   documents: Record<DocumentGroup, StoredDocument[]>;
   videoUrl: string;
+  legal: LegalTexts;
+}
+
+interface LegalRecord {
+  _id: LegalPage;
+  values: Record<string, unknown>;
 }
 
 interface Settings {
@@ -55,6 +68,7 @@ const defaults: Content = {
     DOCUMENT_GROUPS.map((group) => [group, []]),
   ) as unknown as Content["documents"],
   videoUrl: "",
+  legal: defaultLegal,
 };
 
 const holder = globalThis as typeof globalThis & {
@@ -91,13 +105,18 @@ export async function loadContent(force = false): Promise<void> {
   try {
     const db = await getDb();
     const r2 = getR2Config();
-    const [texts, houses, images, documents, settings] = await Promise.all([
-      db.collection<{ _id: string; values: Values }>("texts").find().toArray(),
-      db.collection<House>("houses").find().sort({ number: 1 }).toArray(),
-      r2 ? listImages(db, r2) : defaults.images,
-      r2 ? listDocuments(db, r2) : defaults.documents,
-      db.collection<Settings>("settings").findOne({ _id: "site" }),
-    ]);
+    const [texts, houses, images, documents, settings, legal] =
+      await Promise.all([
+        db
+          .collection<{ _id: string; values: Values }>("texts")
+          .find()
+          .toArray(),
+        db.collection<House>("houses").find().sort({ number: 1 }).toArray(),
+        r2 ? listImages(db, r2) : defaults.images,
+        r2 ? listDocuments(db, r2) : defaults.documents,
+        db.collection<Settings>("settings").findOne({ _id: "site" }),
+        db.collection<LegalRecord>("legal").find().toArray(),
+      ]);
     const stored = new Map(texts.map((text) => [text._id, text.values]));
 
     current.content = {
@@ -114,6 +133,20 @@ export async function loadContent(force = false): Promise<void> {
       images,
       documents,
       videoUrl: settings?.videoUrl ?? "",
+      legal: Object.fromEntries(
+        LEGAL_PAGES.map((page) => {
+          const values = legal.find((record) => record._id === page)?.values;
+          return [
+            page,
+            Object.fromEntries(
+              LOCALES.map((locale) => [
+                locale,
+                mergeLegal(defaultLegal[page][locale], values?.[locale]),
+              ]),
+            ),
+          ];
+        }),
+      ) as LegalTexts,
     };
   } catch (error) {
     console.error("[d7quattro:content] database read failed", error);
@@ -162,4 +195,20 @@ export async function saveVideoUrl(link: string): Promise<boolean> {
     );
   await loadContent(true);
   return true;
+}
+
+/** Saves one legal page in every language and refreshes the content in memory. */
+export async function saveLegal(
+  page: LegalPage,
+  values: LegalTexts[LegalPage],
+): Promise<void> {
+  const db = await getDb();
+  await db
+    .collection<LegalRecord>("legal")
+    .updateOne(
+      { _id: page },
+      { $set: { values, updatedAt: new Date() } },
+      { upsert: true },
+    );
+  await loadContent(true);
 }

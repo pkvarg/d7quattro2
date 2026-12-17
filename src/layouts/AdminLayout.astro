@@ -6,7 +6,7 @@ interface Props {
   /** Page title. */
   title: string;
   /** Path of the current admin page, to mark it in the menu. */
-  current?: "texts" | "images" | "documents" | "prices" | "users";
+  current?: "texts" | "legal" | "images" | "documents" | "prices" | "users";
 }
 
 const { title, current } = Astro.props;
@@ -14,6 +14,7 @@ const admin = Astro.locals.admin;
 
 const links = [
   { id: "texts", href: "/admin/", label: "Texty" },
+  { id: "legal", href: "/admin/legal/", label: "Právne texty" },
   { id: "images", href: "/admin/images/", label: "Obrázky a video" },
   { id: "documents", href: "/admin/documents/", label: "Dokumenty" },
   { id: "prices", href: "/admin/prices/", label: "Ceny" },
@@ -360,5 +361,99 @@ const links = [
     margin: 0;
     color: var(--ink-2);
     font-size: 0.875rem;
+  }
+
+  .admin-texts_head {
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin: 0 calc(clamp(1rem, 3vw, 2rem) * -1) 1rem;
+    padding: 0.75rem clamp(1rem, 3vw, 2rem);
+    background-color: var(--page);
+    border-bottom: 0.0625rem solid var(--line);
+
+    @media (width >= 60rem) {
+      position: sticky;
+      top: 3.25rem;
+    }
+  }
+
+  .admin-texts_jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+
+    & a {
+      padding: 0.25rem 0.75rem;
+      background-color: var(--card);
+      color: var(--accent);
+      border: 0.0625rem solid var(--line);
+      border-radius: 62rem;
+      font-size: 0.875rem;
+      text-decoration: none;
+    }
+  }
+
+  .admin-texts_wrap section {
+    scroll-margin-top: 9rem;
+  }
+
+  .admin-texts_languages,
+  .admin-texts_row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem 0.75rem;
+
+    @media (width >= 60rem) {
+      grid-template-columns: 13rem repeat(3, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+
+  .admin-texts_languages {
+    display: none;
+    margin-bottom: 0.5rem;
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+    font-weight: 600;
+
+    @media (width >= 60rem) {
+      display: grid;
+    }
+  }
+
+  .admin-texts_row {
+    padding-block: 0.625rem;
+    border-top: 0.0625rem solid var(--line);
+
+    & .admin_label {
+      margin: 0;
+      padding-top: 0.5rem;
+    }
+  }
+
+  .admin-texts_cell {
+    display: block;
+  }
+
+  .admin-texts_language {
+    display: block;
+    margin-bottom: 0.125rem;
+    color: var(--ink-2);
+    font-size: 0.75rem;
+    font-weight: 600;
+
+    @media (width >= 60rem) {
+      display: none;
+    }
+  }
+
+  .admin-texts_foot {
+    display: flex;
+    justify-content: flex-end;
   }
 </style>

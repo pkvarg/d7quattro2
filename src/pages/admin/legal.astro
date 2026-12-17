@@ -1,0 +1,212 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { LOCALES, type Locale } from "@/i18n/locales.ts";
+import { getContent, saveLegal } from "@/lib/content.ts";
+import {
+  bodyToText,
+  isLegalPage,
+  textToBody,
+  type LegalPage,
+} from "@/lib/legal.ts";
+import type { LegalText } from "@/types.ts";
+
+const LINE_LIMIT = 300;
+const BODY_LIMIT = 8000;
+
+const pages: { id: LegalPage; label: string; path: string }[] = [
+  { id: "privacy", label: "Ochrana osobných údajov (GDPR)", path: "gdpr" },
+  { id: "impressum", label: "Impressum", path: "impressum" },
+];
+
+const names: Record<Locale, string> = {
+  sk: "Slovensky",
+  de: "Nemecky",
+  en: "Anglicky",
+};
+
+const wanted = Astro.url.searchParams.get("page");
+const page: LegalPage = isLegalPage(wanted) ? wanted : "privacy";
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const current = getContent().legal[page];
+  const read = (name: string, fallback: string, limit: number) => {
+    const value = form.get(name);
+    return typeof value === "string" ? value.trim().slice(0, limit) : fallback;
+  };
+
+  const next = {} as Record<Locale, LegalText>;
+  for (const locale of LOCALES) {
+    const text = current[locale];
+    next[locale] = {
+      title: read(`${locale}:title`, text.title, LINE_LIMIT) || text.title,
+      effective: read(`${locale}:effective`, text.effective, LINE_LIMIT),
+      intro: read(`${locale}:intro`, text.intro ?? "", BODY_LIMIT),
+      sections: text.sections.map((section) => {
+        const body = form.get(`${locale}:body:${section.id}`);
+        return {
+          id: section.id,
+          title:
+            read(`${locale}:title:${section.id}`, section.title, LINE_LIMIT) ||
+            section.title,
+          body:
+            typeof body === "string"
+              ? textToBody(body.slice(0, BODY_LIMIT))
+              : section.body,
+        };
+      }),
+    };
+  }
+
+  await saveLegal(page, next);
+  return Astro.redirect(`/admin/legal/?page=${page}&saved=1`, 303);
+}
+
+const texts = getContent().legal[page];
+const sections = texts.sk.sections;
+const saved = Astro.url.searchParams.has("saved");
+const active = pages.find((item) => item.id === page)!;
+
+const head = [
+  { key: "title", label: "Nadpis stránky", limit: LINE_LIMIT },
+  { key: "effective", label: "Riadok pod nadpisom", limit: LINE_LIMIT },
+  { key: "intro", label: "Úvodný odsek", limit: BODY_LIMIT },
+] as const;
+---
+
+<AdminLayout title="Právne texty" current="legal">
+  <form class="admin-texts_wrap" method="post">
+    <div class="admin-texts_head">
+      <div>
+        <h1 class="admin_title">Právne texty</h1>
+        <p class="admin_hint">
+          Každý riadok je samostatný odsek. Riadok, ktorý začína pomlčkou a
+          medzerou (- ), je položka zoznamu. Zmeny sa na webe zobrazia hneď po
+          uložení.
+        </p>
+      </div>
+      <button class="admin_button" type="submit">
+        Uložiť a zverejniť
+      </button>
+    </div>
+
+    {saved && (
+      <p class="admin_note good" role="status">
+        Zmeny sú uložené a zverejnené.
+      </p>
+    )}
+
+    <nav class="admin-texts_jump" aria-label="Stránky">
+      {pages.map((item) => (
+        <a
+          href={`/admin/legal/?page=${item.id}`}
+          aria-current={item.id === page ? "page" : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <section class="admin_card">
+      <h2 class="admin_card_title">{active.label}</h2>
+      <p class="admin_hint">
+        Na webe:{" "}
+        {LOCALES.map((locale) => (
+          <a href={`/${locale}/${active.path}/`} target="_blank" rel="noopener">
+            {names[locale]}
+          </a>
+        ))}
+      </p>
+      <div class="admin-texts_languages" aria-hidden="true">
+        <span />
+        {LOCALES.map((locale) => (
+          <span>{names[locale]}</span>
+        ))}
+      </div>
+      {head.map((field) => (
+        <div class="admin-texts_row">
+          <span class="admin_label">{field.label}</span>
+          {LOCALES.map((locale) => (
+            <label class="admin-texts_cell">
+              <span class="admin-texts_language">{names[locale]}</span>
+              <textarea
+                class="admin_input"
+                name={`${locale}:${field.key}`}
+                lang={locale}
+                rows="1"
+                maxlength={field.limit}
+                aria-label={`${field.label}, ${names[locale]}`}
+                set:text={texts[locale][field.key] ?? ""}
+              />
+            </label>
+          ))}
+        </div>
+      ))}
+    </section>
+
+    {sections.map((section, index) => (
+      <section class="admin_card" id={section.id}>
+        <h2 class="admin_card_title">{section.title}</h2>
+        <div class="admin-texts_languages" aria-hidden="true">
+          <span />
+          {LOCALES.map((locale) => (
+            <span>{names[locale]}</span>
+          ))}
+        </div>
+        <div class="admin-texts_row">
+          <span class="admin_label">Nadpis časti</span>
+          {LOCALES.map((locale) => (
+            <label class="admin-texts_cell">
+              <span class="admin-texts_language">{names[locale]}</span>
+              <textarea
+                class="admin_input"
+                name={`${locale}:title:${section.id}`}
+                lang={locale}
+                rows="1"
+                maxlength={LINE_LIMIT}
+                aria-label={`Nadpis časti ${index + 1}, ${names[locale]}`}
+                set:text={texts[locale].sections[index].title}
+              />
+            </label>
+          ))}
+        </div>
+        <div class="admin-texts_row">
+          <span class="admin_label">Text</span>
+          {LOCALES.map((locale) => (
+            <label class="admin-texts_cell">
+              <span class="admin-texts_language">{names[locale]}</span>
+              <textarea
+                class="admin_input"
+                name={`${locale}:body:${section.id}`}
+                lang={locale}
+                rows="4"
+                maxlength={BODY_LIMIT}
+                aria-label={`Text časti ${index + 1}, ${names[locale]}`}
+                set:text={bodyToText(texts[locale].sections[index].body)}
+              />
+            </label>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <div class="admin-texts_foot">
+      <button class="admin_button" type="submit">
+        Uložiť a zverejniť
+      </button>
+    </div>
+  </form>
+</AdminLayout>
+
+<style is:global>
+  .admin-texts_jump a[aria-current="page"] {
+    background-color: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+
+  .admin_card .admin_hint a {
+    margin-right: 0.75rem;
+    color: var(--accent);
+  }
+</style>

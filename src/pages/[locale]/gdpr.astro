@@ -1,11 +1,11 @@
 ---
 import LegalLayout from "@/layouts/LegalLayout.astro";
 import { isLocale, toLocale } from "@/i18n/locales.ts";
-import { privacy } from "@/i18n/privacy.ts";
+import { getContent } from "@/lib/content.ts";
 
 if (!isLocale(Astro.params.locale)) return Astro.rewrite("/404");
 
 const locale = toLocale(Astro.params.locale);
 ---
 
-<LegalLayout text={privacy[locale] ?? privacy.sk} />
+<LegalLayout text={getContent().legal.privacy[locale]} />
