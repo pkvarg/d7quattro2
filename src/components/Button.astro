@@ -171,6 +171,10 @@ const named = {
       border-radius: var(--radius-small);
       line-height: 1.2;
       text-decoration: none;
+      @media (pointer: coarse) {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+      }
       text-align: center;
       transition:
         background-color var(--hover-duration) var(--hover-ease),

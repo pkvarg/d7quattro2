@@ -51,6 +51,11 @@ const { render = true, items, class: className } = Astro.props;
     }
 
     .detail-list_link {
+      @media (pointer: coarse) {
+        display: inline-block;
+        padding-block: 0.75rem;
+        margin-block: -0.75rem;
+      }
       text-decoration: underline;
       text-decoration-color: var(--link-border);
       text-underline-offset: 0.3em;

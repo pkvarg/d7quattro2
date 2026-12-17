@@ -1,5 +1,7 @@
 ---
 import { Font } from "astro:assets";
+import { getR2Config } from "@/lib/r2-config.ts";
+import { publicUrl } from "@/lib/r2.ts";
 import { SITE_NAME } from "@/consts.ts";
 import { getMessages } from "@/i18n/messages.ts";
 import { isNoindexRoute } from "@/utils/seo.ts";
@@ -29,6 +31,9 @@ const {
   translations = LOCALES,
 } = Astro.props;
 
+const r2 = getR2Config();
+const mediaOrigin = r2 ? new URL(publicUrl(r2, "")).origin : undefined;
+
 const isNoindex = noindex ?? isNoindexRoute(Astro.url.pathname);
 
 const pageTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
@@ -56,6 +61,7 @@ const fallback = alternates.find(
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#1c1033" />
+{mediaOrigin && <link rel="preconnect" href={mediaOrigin} />}
 <Font cssVariable="--font-gilda" preload />
 <Font cssVariable="--font-figtree" preload />
 <title>{pageTitle}</title>

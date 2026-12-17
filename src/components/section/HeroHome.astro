@@ -90,6 +90,9 @@ const {
       padding: calc(var(--nav-height) + var(--space-8)) var(--site-margin)
         var(--space-8);
       overflow: clip;
+      body:has(.construction-notice_wrap:not([hidden])) & {
+        padding-bottom: calc(var(--space-8) + 4.5rem);
+      }
     }
 
     .hero-home_image {

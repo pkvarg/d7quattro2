@@ -241,24 +241,16 @@ const subjects = {
     </ContentWrapper>
   </Section>
 
-  <!-- Qualities -->
+  <!-- Features -->
   <Section paddingTop="none">
-    <Grid medium={3}>
-      <Card
-        heading={m.architecturalTitle}
-        headingTag="h3"
-        text={m.architecturalDescription}
-      />
-      <Card
-        heading={m.qualityTitle}
-        headingTag="h3"
-        text={m.qualityDescription}
-      />
-      <Card
-        heading={m.sustainableTitle}
-        headingTag="h3"
-        text={m.sustainableDescription}
-      />
+    <Grid small={2} large={4}>
+      {([1, 2, 3, 4] as const).map((n) => (
+        <Card
+          heading={m[`feature${n}Title`]}
+          headingTag="h3"
+          text={m[`feature${n}Text`]}
+        />
+      ))}
     </Grid>
   </Section>
 
@@ -396,6 +388,7 @@ const subjects = {
           variant="text"
           label={m.contactName}
           name="name"
+          autocomplete="name"
           placeholder=""
           required
         />

@@ -104,6 +104,10 @@ const texts: Record<Locale, { notice: string; close: string }> = {
       width: 2rem;
       height: 2rem;
       color: inherit;
+      @media (pointer: coarse) {
+        width: 2.75rem;
+        height: 2.75rem;
+      }
       text-align: center;
       transition: background-color var(--hover-duration) var(--hover-ease);
       @media (hover: hover) {

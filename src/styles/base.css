@@ -482,6 +482,16 @@ select:has(option[value=""]:checked) {
   color: var(--selection-text);
 }
 
+a,
+button,
+input,
+label,
+select,
+summary,
+textarea {
+  touch-action: manipulation;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
