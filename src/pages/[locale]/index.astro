@@ -100,9 +100,7 @@ const documents = DOCUMENT_GROUPS.map((group) => ({
   items: hasStoredDocuments ? stored[group] : bundledDocuments[group],
 })).filter((group) => group.items.length > 0);
 
-const contactApi =
-  import.meta.env.PUBLIC_CONTACT_API ??
-  "https://hono-api.pictusweb.com/api/contact";
+const contactApi = "/api/contact";
 
 const subjects = {
   sk: "Správa z d7quattro.at",
@@ -412,7 +410,6 @@ const subjects = {
           required
         />
         <input type="hidden" name="locale" value={locale} />
-        <input type="hidden" name="origin" value="D7QUATTRO" />
         <input type="hidden" name="subject" value={subjects[locale]} />
         <input
           class="sr-only"

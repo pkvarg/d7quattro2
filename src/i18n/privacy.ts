@@ -4,7 +4,7 @@ import type { LegalText } from "../types.ts";
 export const privacy: Record<string, LegalText> = {
   de: {
     title: "Datenschutzerklärung",
-    effective: "Gültig ab 11. 10. 2026",
+    effective: "Gültig ab 17. 12. 2026",
     intro:
       "Hier erfahren Sie, welche personenbezogenen Daten diese Website verarbeitet, zu welchem Zweck, wie lange, wer Zugriff darauf hat und welche Rechte Sie nach der Datenschutz-Grundverordnung (DSGVO) und dem österreichischen Datenschutzgesetz (DSG) haben.",
     sections: [
@@ -53,8 +53,8 @@ export const privacy: Record<string, LegalText> = {
           "Wir verkaufen Ihre Daten nicht und nutzen sie nicht für Werbung. Zugriff haben nur diese Dienstleister, soweit es für ihre Leistung nötig ist:",
           [
             "Pictusweb s.r.o., Nábrežná 4895/42, 940 02 Nové Zámky, Slowakei – Entwicklung und Betrieb der Website, Versand der E-Mails aus dem Formular, Besucherstatistik",
-            "Hostinger – Hosting der Website",
-            "Cloudflare, Inc. – Auslieferung der Website und Schutz vor Angriffen",
+            "Oracle Cloud Infrastructure (Rechenzentrum Frankfurt, Deutschland) – Server der Website",
+            "Cloudflare, Inc. – Auslieferung der Website, Speicherung der Bilder und Dokumente und Schutz vor Angriffen",
             "Contabo GmbH (Deutschland) – Server für den E-Mail-Versand und die Besucherstatistik",
             "Hostinger / Titan Mail – E-Mail-Postfach info@d7quattro.at",
             "Google Ireland Limited (YouTube) – Wiedergabe des Videos, nur nachdem Sie es gestartet haben",
@@ -65,7 +65,7 @@ export const privacy: Record<string, LegalText> = {
         id: "drittland",
         title: "6. Übermittlung in Drittländer",
         body: [
-          "Cloudflare, Titan Mail und Google (YouTube) haben ihren Sitz oder Muttergesellschaften außerhalb der EU (insbesondere in den USA). Eine Übermittlung erfolgt nur mit geeigneten Garantien nach Kapitel V DSGVO – auf Grundlage des EU-U.S. Data Privacy Framework oder der Standardvertragsklauseln der Europäischen Kommission.",
+          "Oracle, Cloudflare, Titan Mail und Google (YouTube) haben ihren Sitz oder Muttergesellschaften außerhalb der EU (insbesondere in den USA). Eine Übermittlung erfolgt nur mit geeigneten Garantien nach Kapitel V DSGVO – auf Grundlage des EU-U.S. Data Privacy Framework oder der Standardvertragsklauseln der Europäischen Kommission.",
         ],
       },
       {
@@ -80,14 +80,14 @@ export const privacy: Record<string, LegalText> = {
         id: "aenderungen",
         title: "8. Änderungen",
         body: [
-          "Wir passen diese Erklärung an, wenn sich die eingesetzten Dienste oder die Verarbeitung ändern. Diese Fassung gilt ab 11. 10. 2026.",
+          "Wir passen diese Erklärung an, wenn sich die eingesetzten Dienste oder die Verarbeitung ändern. Diese Fassung gilt ab 17. 12. 2026.",
         ],
       },
     ],
   },
   sk: {
     title: "Zásady ochrany osobných údajov",
-    effective: "Účinné od 11. 10. 2026",
+    effective: "Účinné od 17. 12. 2026",
     intro:
       "Tu nájdete, aké osobné údaje tento web spracúva, prečo, ako dlho, kto k nim má prístup a aké máte práva podľa nariadenia (EÚ) 2016/679 (GDPR) a rakúskeho zákona o ochrane údajov (DSG).",
     sections: [
@@ -134,8 +134,8 @@ export const privacy: Record<string, LegalText> = {
           "Údaje nepredávame ani nepoužívame na reklamu. Prístup majú len títo poskytovatelia, v rozsahu potrebnom pre ich službu:",
           [
             "Pictusweb s.r.o., Nábrežná 4895/42, 940 02 Nové Zámky, Slovensko – vývoj a prevádzka webu, odosielanie e-mailov z formulára, meranie návštevnosti",
-            "Hostinger – hosting webu",
-            "Cloudflare, Inc. – doručovanie webu a ochrana pred útokmi",
+            "Oracle Cloud Infrastructure (dátové centrum Frankfurt, Nemecko) – server webu",
+            "Cloudflare, Inc. – doručovanie webu, ukladanie obrázkov a dokumentov a ochrana pred útokmi",
             "Contabo GmbH (Nemecko) – server na odosielanie e-mailov a meranie návštevnosti",
             "Hostinger / Titan Mail – e-mailová schránka info@d7quattro.at",
             "Google Ireland Limited (YouTube) – prehrávanie videa, až po tom, ako ho spustíte",
@@ -146,7 +146,7 @@ export const privacy: Record<string, LegalText> = {
         id: "drittland",
         title: "6. Prenos údajov mimo EÚ",
         body: [
-          "Cloudflare, Titan Mail a Google (YouTube) majú sídlo alebo materskú spoločnosť mimo EÚ (najmä v USA). Prenos sa uskutočňuje len s primeranými zárukami podľa kapitoly V GDPR – na základe rámca EÚ – USA na ochranu osobných údajov (EU-U.S. Data Privacy Framework) alebo štandardných zmluvných doložiek Európskej komisie.",
+          "Oracle, Cloudflare, Titan Mail a Google (YouTube) majú sídlo alebo materskú spoločnosť mimo EÚ (najmä v USA). Prenos sa uskutočňuje len s primeranými zárukami podľa kapitoly V GDPR – na základe rámca EÚ – USA na ochranu osobných údajov (EU-U.S. Data Privacy Framework) alebo štandardných zmluvných doložiek Európskej komisie.",
         ],
       },
       {
@@ -161,14 +161,14 @@ export const privacy: Record<string, LegalText> = {
         id: "aenderungen",
         title: "8. Zmeny",
         body: [
-          "Tieto zásady aktualizujeme, keď sa zmenia použité služby alebo spôsob spracúvania. Toto znenie je účinné od 11. 10. 2026.",
+          "Tieto zásady aktualizujeme, keď sa zmenia použité služby alebo spôsob spracúvania. Toto znenie je účinné od 17. 12. 2026.",
         ],
       },
     ],
   },
   en: {
     title: "Privacy policy",
-    effective: "Effective from 11 October 2026",
+    effective: "Effective from 17 December 2026",
     intro:
       "This page explains what personal data this website processes, why, for how long, who has access to it and what rights you have under the GDPR and the Austrian Data Protection Act (DSG).",
     sections: [
@@ -215,8 +215,8 @@ export const privacy: Record<string, LegalText> = {
           "We do not sell your data or use it for advertising. Only these providers have access, to the extent their service requires:",
           [
             "Pictusweb s.r.o., Nábrežná 4895/42, 940 02 Nové Zámky, Slovakia – development and operation of the website, sending form e-mails, visitor statistics",
-            "Hostinger – website hosting",
-            "Cloudflare, Inc. – website delivery and attack protection",
+            "Oracle Cloud Infrastructure (Frankfurt data centre, Germany) – website server",
+            "Cloudflare, Inc. – website delivery, storage of images and documents, and attack protection",
             "Contabo GmbH (Germany) – server for sending e-mails and visitor statistics",
             "Hostinger / Titan Mail – the info@d7quattro.at mailbox",
             "Google Ireland Limited (YouTube) – playing the video, only after you start it",
@@ -227,7 +227,7 @@ export const privacy: Record<string, LegalText> = {
         id: "drittland",
         title: "6. Transfers outside the EU",
         body: [
-          "Cloudflare, Titan Mail and Google (YouTube) are based, or have parent companies, outside the EU (mainly in the USA). Transfers take place only with appropriate safeguards under Chapter V GDPR – the EU-U.S. Data Privacy Framework or the European Commission’s standard contractual clauses.",
+          "Oracle, Cloudflare, Titan Mail and Google (YouTube) are based, or have parent companies, outside the EU (mainly in the USA). Transfers take place only with appropriate safeguards under Chapter V GDPR – the EU-U.S. Data Privacy Framework or the European Commission’s standard contractual clauses.",
         ],
       },
       {
@@ -242,7 +242,7 @@ export const privacy: Record<string, LegalText> = {
         id: "aenderungen",
         title: "8. Changes",
         body: [
-          "We update this policy when the services used or the processing change. This version is effective from 11 October 2026.",
+          "We update this policy when the services used or the processing change. This version is effective from 17 December 2026.",
         ],
       },
     ],
